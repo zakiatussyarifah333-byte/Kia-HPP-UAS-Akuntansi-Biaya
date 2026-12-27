@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KIA HPP – Sistem Perhitungan Harga Pokok Produksi</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+
+<body class="auth-locked">
+  <!-- Login Screen (tampil sebelum pengguna masuk ke dashboard) -->
+  <section class="login-screen" id="loginScreen" aria-label="Halaman Login KIA HPP">
+    <div class="login-bg-decor" aria-hidden="true">
+      <div class="login-orb orb-1"></div>
+      <div class="login-orb orb-2"></div>
+      <div class="login-grid-pattern"></div>
+    </div>
+
+    <div class="login-layout">
+      <!-- Brand Panel -->
+      <aside class="login-brand-panel">
+        <div class="login-brand-top">
+          <div class="login-brand-logo" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+              stroke-linejoin="round">
+              <rect x="4" y="3" width="16" height="18" rx="3"></rect>
+              <path d="M8 7h8"></path>
+              <path d="M8 11h2"></path>
+              <path d="M14 11h2"></path>
+              <path d="M8 15h2"></path>
+              <path d="M14 15h2"></path>
+              <path d="M8 18h8"></path>
+            </svg>
+          </div>
+          <div>
+            <h1 class="login-brand-name">KIA HPP</h1>
+            <p class="login-brand-tagline">Sistem Perhitungan Harga Pokok Produksi</p>
+          </div>
+        </div>
+
+        <div class="login-brand-body">
+          <h2>Akurat, Terstruktur &amp; Transparan untuk Biaya Produksi UMKM</h2>
+          <p>Aplikasi perhitungan Harga Pokok Produksi berbasis akuntansi biaya untuk <strong>Ayam Goreng Mas Anang</strong> dengan klasifikasi lengkap BBB, BTKL, dan BOP.</p>
+
+          <ul class="login-feature-list">
+            <li><span class="lf-icon" data-icon="check"></span><span>Pengelompokan sederhana: <strong>Karyawan Produksi (BTKL)</strong>, <strong>TK Tidak Langsung (BOP)</strong>, dan <strong>TK Nonproduksi</strong></span></li>
+            <li><span class="lf-icon" data-icon="check"></span><span>Fokus HPP otomatis: <strong>Ayam Kremes + Nasi</strong> &amp; <strong>Ayam Bakar + Nasi</strong></span></li>
+            <li><span class="lf-icon" data-icon="check"></span><span>Hak akses terpisah antara <strong>Admin</strong> dan <strong>Pemilik</strong></span></li>
+            <li><span class="lf-icon" data-icon="check"></span><span>Seluruh 46 menu UMKM &amp; laporan siap cetak PDF</span></li>
+          </ul>
+        </div>
+
+        <div class="login-brand-footer">
+          <span>UMKM Ayam Goreng Mas Anang</span>
+          <span>&bull;</span>
+          <span>UAS Akuntansi Biaya</span>
+        </div>
+      </aside>
+
+      <!-- Form Panel -->
+      <div class="login-card">
+        <div class="login-card-mobile-brand">
+          <div class="login-brand-logo sm" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+              stroke-linejoin="round">
+              <rect x="4" y="3" width="16" height="18" rx="3"></rect>
+              <path d="M8 7h8"></path>
+              <path d="M8 11h2"></path>
+              <path d="M14 11h2"></path>
+              <path d="M8 15h2"></path>
+              <path d="M14 15h2"></path>
+              <path d="M8 18h8"></path>
+            </svg>
+          </div>
+          <div>
+            <strong>KIA HPP</strong>
+            <span>Sistem Perhitungan Harga Pokok Produksi</span>
+          </div>
+        </div>
+
+        <div class="login-card-head">
+          <h2>Masuk ke Aplikasi</h2>
+          <p>Silakan masukkan username dan password sesuai hak akses Anda.</p>
+        </div>
+
+        <div class="login-error" id="loginError" role="alert" hidden>
+          <span class="login-error-icon" data-icon="alert"></span>
+          <span id="loginErrorText">Username atau password salah.</span>
+        </div>
+
+        <form id="loginForm" class="login-form" autocomplete="off" novalidate>
+          <div class="form-group">
+            <label class="form-label" for="loginUsername">Username</label>
+            <div class="login-input-wrap">
+              <span class="login-input-icon" data-icon="user"></span>
+              <input class="form-control login-input" id="loginUsername" name="username" type="text"
+                placeholder="Masukkan username (admin / pemilik)" autocomplete="username" required />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="loginPassword">Password</label>
+            <div class="login-input-wrap">
+              <span class="login-input-icon" data-icon="lock"></span>
+              <input class="form-control login-input has-toggle" id="loginPassword" name="password" type="password"
+                placeholder="Masukkan password" autocomplete="current-password" required />
+              <button class="password-toggle-btn" id="togglePasswordBtn" type="button"
+                aria-label="Tampilkan password" aria-pressed="false" title="Tampilkan / Sembunyikan Password">
+                <span id="togglePasswordIcon" data-icon="eye"></span>
+              </button>
+            </div>
+          </div>
+
+          <button class="btn btn-primary login-submit-btn" id="loginSubmitBtn" type="submit">
+            <span data-icon="lock"></span>
+            <span>Masuk</span>
+          </button>
+        </form>
+
+        <div class="login-role-info">
+          <div class="login-role-title">
+            <span data-icon="shield"></span>
+            <span>Akun &amp; Hak Akses Tersedia</span>
+          </div>
+          <div class="login-role-grid">
+            <button class="login-role-card" type="button" data-quick-user="admin" title="Klik untuk mengisi username admin">
+              <div class="lrc-head">
+                <strong>Admin</strong>
+                <span class="lrc-badge">Kelola Penuh</span>
+              </div>
+              <div class="lrc-cred">User: <code>admin</code> &bull; Pass: <code>admin123</code></div>
+              <div class="lrc-desc">Kelola BBB, tenaga kerja, BOP, produksi &amp; hitung HPP.</div>
+            </button>
+            <button class="login-role-card" type="button" data-quick-user="pemilik" title="Klik untuk mengisi username pemilik">
+              <div class="lrc-head">
+                <strong>Pemilik</strong>
+                <span class="lrc-badge alt">Lihat &amp; Cetak</span>
+              </div>
+              <div class="lrc-cred">User: <code>pemilik</code> &bull; Pass: <code>pemilik123</code></div>
+              <div class="lrc-desc">Lihat dashboard, hasil HPP, rincian biaya &amp; cetak laporan.</div>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="app-shell" id="appShell" hidden>
+    <!-- Backdrop for mobile sidebar -->
+    <div class="sidebar-backdrop" id="sidebarBackdrop" aria-hidden="true"></div>
+
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar" aria-label="Menu utama">
+      <div class="sidebar-brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+            stroke-linejoin="round">
+            <rect x="4" y="3" width="16" height="18" rx="3"></rect>
+            <path d="M8 7h8"></path>
+            <path d="M8 11h2"></path>
+            <path d="M14 11h2"></path>
+            <path d="M8 15h2"></path>
+            <path d="M14 15h2"></path>
+            <path d="M8 18h8"></path>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-title">KIA HPP</span>
+          <span class="brand-subtitle">Ayam Goreng Mas Anang</span>
+        </div>
+        <button class="sidebar-close" id="sidebarCloseBtn" aria-label="Tutup menu" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+            stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <nav class="sidebar-nav" id="sidebarNav">
+        <div class="nav-group-label">Menu Utama</div>
+        <button class="nav-item active" data-page="dashboard" type="button">
+          <span class="nav-icon" data-icon="dashboard"></span>
+          <span class="nav-label">Dashboard</span>
+        </button>
+        <button class="nav-item" data-page="profil" type="button">
+          <span class="nav-icon" data-icon="store"></span>
+          <span class="nav-label">Profil UMKM</span>
+        </button>
+        <button class="nav-item" data-page="daftar-menu" type="button">
+          <span class="nav-icon" data-icon="utensils"></span>
+          <span class="nav-label">Daftar Menu UMKM</span>
+          <span class="nav-badge" id="badge-menu">46</span>
+        </button>
+
+        <div class="nav-group-label">Komponen Biaya</div>
+        <button class="nav-item" data-page="bbb" type="button">
+          <span class="nav-icon" data-icon="package"></span>
+          <span class="nav-label">Data Bahan Baku</span>
+          <span class="nav-badge" id="badge-bbb">0/0</span>
+        </button>
+        <button class="nav-item" data-page="btkl" type="button">
+          <span class="nav-icon" data-icon="users"></span>
+          <span class="nav-label">Data Tenaga Kerja</span>
+          <span class="nav-badge" id="badge-btkl">!</span>
+        </button>
+        <button class="nav-item" data-page="bop" type="button">
+          <span class="nav-icon" data-icon="bolt"></span>
+          <span class="nav-label">Biaya Overhead Pabrik</span>
+          <span class="nav-badge" id="badge-bop">0/0</span>
+        </button>
+
+        <div class="nav-group-label">Produksi &amp; Hasil</div>
+        <button class="nav-item" data-page="produksi" type="button">
+          <span class="nav-icon" data-icon="clipboard"></span>
+          <span class="nav-label">Data Produksi</span>
+          <span class="nav-badge" id="badge-produksi">!</span>
+        </button>
+        <button class="nav-item" data-page="hpp" type="button">
+          <span class="nav-icon" data-icon="calculator"></span>
+          <span class="nav-label">Perhitungan HPP</span>
+        </button>
+        <button class="nav-item" data-page="laporan" type="button">
+          <span class="nav-icon" data-icon="fileText"></span>
+          <span class="nav-label">Hasil Perhitungan &amp; Laporan</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="sidebar-progress-card">
+          <div class="progress-head">
+            <span>Kelengkapan HPP</span>
+            <strong id="sidebarProgressText">0/4</strong>
+          </div>
+          <div class="progress-bar">
+            <div class="progress-fill" id="sidebarProgressFill" style="width: 0%"></div>
+          </div>
+          <p class="progress-note" id="sidebarProgressNote">Lengkapi data biaya &amp; produksi untuk menghitung HPP
+            final.</p>
+        </div>
+
+        <div class="sidebar-actions" id="sidebarAdminActions">
+          <button class="sidebar-action-btn" id="btnExportJson" type="button" title="Cadangkan data ke file JSON">
+            <span data-icon="download"></span>
+            <span>Backup</span>
+          </button>
+          <button class="sidebar-action-btn" id="btnImportJson" type="button" title="Pulihkan data dari file JSON">
+            <span data-icon="upload"></span>
+            <span>Pulihkan</span>
+          </button>
+          <button class="sidebar-action-btn danger" id="btnResetData" type="button" title="Kembalikan data ke awal">
+            <span data-icon="rotate"></span>
+            <span>Reset</span>
+          </button>
+        </div>
+        <button class="sidebar-logout-btn" id="sidebarLogoutBtn" type="button" title="Keluar dari akun">
+          <span data-icon="logout"></span>
+          <span>Logout</span>
+        </button>
+        <input type="file" id="importFileInput" accept="application/json,.json" hidden />
+      </div>
+    </aside>
+
+    <!-- Main Area -->
+    <div class="main-wrapper">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="menu-toggle" id="menuToggleBtn" type="button" aria-label="Buka menu">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+              stroke-linejoin="round">
+              <line x1="3" y1="6" x2="21" y2="6"></line>
+              <line x1="3" y1="12" x2="21" y2="12"></line>
+              <line x1="3" y1="18" x2="21" y2="18"></line>
+            </svg>
+          </button>
+          <div class="topbar-title-wrap">
+            <h1 class="topbar-title" id="topbarTitle">Dashboard</h1>
+            <p class="topbar-subtitle" id="topbarSubtitle">Ringkasan biaya produksi &amp; status kelengkapan HPP</p>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <span class="period-pill" id="topbarPeriodPill" title="Basis periode perhitungan HPP">
+            <span data-icon="calendar"></span>
+            <span id="topbarPeriodText">Basis: Harian</span>
+          </span>
+          <span class="status-pill pending" id="topbarStatusPill">
+            <span class="status-dot"></span>
+            <span id="topbarStatusText">Data Belum Lengkap</span>
+          </span>
+          <div class="user-session-pill" id="userSessionPill">
+            <span class="user-role-dot" id="userRoleDot"></span>
+            <div class="user-session-meta">
+              <span class="user-session-name" id="userSessionName">Admin</span>
+              <span class="user-session-role" id="userSessionRole">Kelola Penuh</span>
+            </div>
+            <button class="topbar-logout-btn" id="topbarLogoutBtn" type="button" title="Logout / Keluar" aria-label="Logout">
+              <span data-icon="logout"></span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <main class="main-content" id="mainContent" tabindex="-1">
+        <!-- Rendered dynamically by app.js -->
+      </main>
+    </div>
+  </div>
+
+  <!-- Generic Form Modal -->
+  <div class="modal-overlay" id="modalOverlay" aria-hidden="true" role="dialog" aria-modal="true">
+    <div class="modal-dialog" id="modalDialog">
+      <div class="modal-header">
+        <div>
+          <h3 class="modal-title" id="modalTitle">Judul Modal</h3>
+          <p class="modal-subtitle" id="modalSubtitle"></p>
+        </div>
+        <button class="modal-close" id="modalCloseBtn" type="button" aria-label="Tutup dialog">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+            stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+      <div class="modal-footer" id="modalFooter"></div>
+    </div>
+  </div>
+
+  <!-- Confirm Modal -->
+  <div class="modal-overlay" id="confirmOverlay" aria-hidden="true" role="alertdialog" aria-modal="true">
+    <div class="modal-dialog modal-sm">
+      <div class="modal-header">
+        <h3 class="modal-title" id="confirmTitle">Konfirmasi</h3>
+        <button class="modal-close" id="confirmCloseBtn" type="button" aria-label="Tutup konfirmasi">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+            stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <p id="confirmMessage" class="confirm-message"></p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline" id="confirmCancelBtn" type="button">Batal</button>
+        <button class="btn btn-danger" id="confirmOkBtn" type="button">Ya, Lanjutkan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toastContainer" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/calc.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/app.js"></script>
+</body>
+
+</html>
