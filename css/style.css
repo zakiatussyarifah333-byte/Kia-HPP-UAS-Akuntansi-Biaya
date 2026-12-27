@@ -2947,6 +2947,10 @@ body.auth-locked .app-shell {
   gap: 10px;
 }
 
+.login-role-grid.single {
+  grid-template-columns: 1fr;
+}
+
 .login-role-card {
   text-align: left;
   padding: 11px 12px;

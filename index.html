@@ -50,7 +50,7 @@
           <ul class="login-feature-list">
             <li><span class="lf-icon" data-icon="check"></span><span>Pengelompokan sederhana: <strong>Karyawan Produksi (BTKL)</strong>, <strong>TK Tidak Langsung (BOP)</strong>, dan <strong>TK Nonproduksi</strong></span></li>
             <li><span class="lf-icon" data-icon="check"></span><span>Fokus HPP otomatis: <strong>Ayam Kremes + Nasi</strong> &amp; <strong>Ayam Bakar + Nasi</strong></span></li>
-            <li><span class="lf-icon" data-icon="check"></span><span>Hak akses terpisah antara <strong>Admin</strong> dan <strong>Pemilik</strong></span></li>
+            <li><span class="lf-icon" data-icon="check"></span><span>Dilengkapi sistem <strong>Login &amp; Logout</strong> untuk menjaga keamanan data usaha</span></li>
             <li><span class="lf-icon" data-icon="check"></span><span>Seluruh 46 menu UMKM &amp; laporan siap cetak PDF</span></li>
           </ul>
         </div>
@@ -85,7 +85,7 @@
 
         <div class="login-card-head">
           <h2>Masuk ke Aplikasi</h2>
-          <p>Silakan masukkan username dan password sesuai hak akses Anda.</p>
+          <p>Silakan masukkan username dan password untuk mengakses aplikasi.</p>
         </div>
 
         <div class="login-error" id="loginError" role="alert" hidden>
@@ -99,7 +99,7 @@
             <div class="login-input-wrap">
               <span class="login-input-icon" data-icon="user"></span>
               <input class="form-control login-input" id="loginUsername" name="username" type="text"
-                placeholder="Masukkan username (admin / pemilik)" autocomplete="username" required />
+                placeholder="Masukkan username" autocomplete="username" required />
             </div>
           </div>
 
@@ -125,24 +125,16 @@
         <div class="login-role-info">
           <div class="login-role-title">
             <span data-icon="shield"></span>
-            <span>Akun &amp; Hak Akses Tersedia</span>
+            <span>Akun Login</span>
           </div>
-          <div class="login-role-grid">
+          <div class="login-role-grid single">
             <button class="login-role-card" type="button" data-quick-user="admin" title="Klik untuk mengisi username admin">
               <div class="lrc-head">
                 <strong>Admin</strong>
-                <span class="lrc-badge">Kelola Penuh</span>
+                <span class="lrc-badge">Akses Penuh</span>
               </div>
               <div class="lrc-cred">User: <code>admin</code> &bull; Pass: <code>admin123</code></div>
-              <div class="lrc-desc">Kelola BBB, tenaga kerja, BOP, produksi &amp; hitung HPP.</div>
-            </button>
-            <button class="login-role-card" type="button" data-quick-user="pemilik" title="Klik untuk mengisi username pemilik">
-              <div class="lrc-head">
-                <strong>Pemilik</strong>
-                <span class="lrc-badge alt">Lihat &amp; Cetak</span>
-              </div>
-              <div class="lrc-cred">User: <code>pemilik</code> &bull; Pass: <code>pemilik123</code></div>
-              <div class="lrc-desc">Lihat dashboard, hasil HPP, rincian biaya &amp; cetak laporan.</div>
+              <div class="lrc-desc">Kelola bahan baku, tenaga kerja, BOP, produksi, hitung HPP &amp; cetak laporan.</div>
             </button>
           </div>
         </div>

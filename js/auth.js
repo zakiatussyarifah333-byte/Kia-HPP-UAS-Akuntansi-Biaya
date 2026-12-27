@@ -1,6 +1,5 @@
 /* =========================================================
-   auth.js — Autentikasi & Hak Akses KIA HPP
-   Peran: Admin (kelola penuh) & Pemilik (lihat & cetak laporan)
+   auth.js — Autentikasi Login KIA HPP (1 Akun Admin)
    Menggunakan SHA-256 (pure JS agar berjalan di file:// maupun http://)
    ========================================================= */
 
@@ -15,14 +14,6 @@ const AUTH_ACCOUNTS = [
     displayName: 'Admin',
     roleLabel: 'Admin',
     subtitle: 'Kelola Data & Perhitungan HPP'
-  },
-  {
-    username: 'pemilik',
-    passwordHash: 'a171bdbe4548eb0c288ece51a998d47bf8b5e6ec435819916dd695a64d0be4d0',
-    role: 'pemilik',
-    displayName: 'Vera Adriani',
-    roleLabel: 'Pemilik',
-    subtitle: 'Lihat Dashboard & Cetak Laporan'
   }
 ];
 
@@ -142,8 +133,7 @@ function isAdmin() {
 }
 
 function isPemilik() {
-  const s = getAuthSession();
-  return Boolean(s && s.role === 'pemilik');
+  return false;
 }
 
 function canEditData() {
@@ -152,8 +142,6 @@ function canEditData() {
 
 function canViewPage(page) {
   if (!isAuthenticated()) return false;
-  // Admin dan Pemilik dapat melihat seluruh halaman rincian biaya & laporan,
-  // namun Pemilik berada dalam mode lihat saja (read-only).
   const allowed = ['dashboard', 'profil', 'daftar-menu', 'bbb', 'btkl', 'bop', 'produksi', 'hpp', 'laporan'];
   return allowed.includes(page);
 }
