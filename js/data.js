@@ -109,18 +109,18 @@ function createDefaultLaborJobs() {
       pekerjaan: 'Karyawan Pendukung Produksi',
       rincianTugas: 'Membersihkan area dapur produksi, mencuci peralatan masak, dan membantu kegiatan pendukung proses produksi.',
       kategori: 'tidak_langsung_bop',
-      jumlah: null,
-      upah: null,
+      jumlah: 1,
+      upah: 60000,
       periode: 'harian',
-      waktuKerja: '',
+      waktuKerja: '1 hari operasional',
       produk: 'keduanya',
       persenKremes: 50,
       persenWaktuProduksi: 100,
       persenWaktuPelayanan: 0,
       dihitungDiBiaya: true,
       indukGabungan: '',
-      statusData: 'belum_diketahui',
-      catatan: 'Biaya otomatis masuk ke komponen BOP produksi apabila jumlah karyawan dan upah sudah diisi.'
+      statusData: 'konfirmasi',
+      catatan: '1 orang × Rp60.000/hari. Otomatis masuk ke komponen BOP produksi.'
     },
 
     // 3. Tenaga Kerja Nonproduksi – Kasir & Pelayanan (Tidak Masuk HPP Produksi)
@@ -129,18 +129,18 @@ function createDefaultLaborJobs() {
       pekerjaan: 'Karyawan Nonproduksi (Kasir & Pelayanan)',
       rincianTugas: 'Kasir, pelayanan pelanggan, menerima pesanan, mengantar pesanan, dan membersihkan meja pelanggan.',
       kategori: 'pelayanan',
-      jumlah: null,
-      upah: null,
+      jumlah: 2,
+      upah: 60000,
       periode: 'harian',
-      waktuKerja: '',
+      waktuKerja: '1 hari operasional',
       produk: 'keduanya',
       persenKremes: 50,
       persenWaktuProduksi: 0,
       persenWaktuPelayanan: 100,
       dihitungDiBiaya: false,
       indukGabungan: '',
-      statusData: 'belum_diketahui',
-      catatan: 'Ditampilkan sebagai data terpisah dan tidak dimasukkan ke BTKL maupun BOP produksi.'
+      statusData: 'konfirmasi',
+      catatan: 'Dicatat sebagai tenaga kerja nonproduksi (TIDAK masuk BTKL maupun BOP). Mohon konfirmasi: Rp60.000 per orang atau total untuk 2 orang.'
     }
   ];
 }
@@ -338,15 +338,16 @@ function produkLabel(code) {
 
 function createDefaultState() {
   return {
-    version: 4,
+    version: 7,
+    dataRevisedV7: true,
     updatedAt: null,
     profil: {
-      namaUsaha: 'Ayam Goreng Mas Anang',
+      namaUsaha: 'Mas Anang',
       pemilik: 'Vera Adriani',
-      alamat: 'Gang Sari Bunga No. 1, Kota Banjarmasin, Kalimantan Selatan 70236',
+      alamat: 'Jalan Melati Indah, Pemurus Luar, Kecamatan Banjarmasin Timur, Kota Banjarmasin, Kalimantan Selatan, 70654',
       tahunBerdiri: 2020,
       jumlahKaryawan: 9,
-      jenisUsaha: 'Produksi makanan atau kuliner',
+      jenisUsaha: 'Warung Makan',
       statusProfil: 'wawancara',
       basisPeriode: 'harian',
       hariKerjaBulan: 30,
@@ -376,7 +377,7 @@ function createDefaultState() {
     alokasi: {
       metodeBersama: 'proporsi_layak',
       porsiBtklKeDuaProduk: 40, // 40% x Rp60.000 = Rp24.000/hari -> Rp300/porsi
-      porsiBopKeDuaProduk: 40,  // 40% x Rp180.000 = Rp72.000/hari -> Rp900/porsi
+      porsiBopKeDuaProduk: 40,  // 40% x Rp160.000 (LPG 40rb + Air 30rb + Listrik 30rb + TK BOP 60rb) = Rp64.000 -> Rp800/porsi
       bopMetode: 'proporsi_layak',
       bopPersenKremes: 20,
       bopPersenBakar: 20,
@@ -384,30 +385,31 @@ function createDefaultState() {
       sharedPersenKremes: 50,
       sharedPersenBakar: 50
     },
-    // DATA BBB LENGKAP (Seluruh harga pembelian & pemakaian dipisah dengan tepat!)
+    // DATA BBB LENGKAP (Pembelian & pemakaian dipisah sesuai rumus akuntansi biaya)
     bbb: [
-      // Bahan Ayam & Nasi (keduanya, 80 porsi)
-      { id: 'bbb-ayam', kelompok: 'Ayam & Nasi', nama: 'Ayam', qtyBeli: 1, satuanBeli: 'ekor', hargaBeli: 35000, qtyPakai: 80, satuanPakai: 'potong', faktorKonversi: 4, produk: 'keduanya', alokasiMode: 'auto', persenKremes: 50, statusData: 'konfirmasi', catatan: 'Rp35.000/ekor menghasilkan 4 potong (Rp8.750/potong). 80 porsi = 20 ekor.' },
-      { id: 'bbb-beras', kelompok: 'Ayam & Nasi', nama: 'Beras', qtyBeli: 1, satuanBeli: 'kg', hargaBeli: 20000, qtyPakai: 4800, satuanPakai: 'gram', faktorKonversi: null, produk: 'keduanya', alokasiMode: 'auto', persenKremes: 50, statusData: 'konfirmasi', catatan: 'Rp20.000/kg, pemakaian 60 gram/porsi × 80 porsi = 4.800 gram (4,8 kg) → Rp1.200/porsi.' },
+      // A. Bahan baku utama (keduanya, 80 porsi)
+      { id: 'bbb-ayam', kelompok: 'Ayam & Nasi', nama: 'Ayam', qtyBeli: 20, satuanBeli: 'ekor', hargaBeli: 700000, qtyPakai: 80, satuanPakai: 'potong', faktorKonversi: 4, produk: 'keduanya', alokasiMode: 'auto', persenKremes: 50, statusData: 'konfirmasi', catatan: 'Pembelian 20 ekor Rp700.000 (1 ekor = 4 potong = 80 potong), nilai pemakaian Rp700.000 (Rp8.750/porsi).' },
+      { id: 'bbb-beras', kelompok: 'Ayam & Nasi', nama: 'Beras', qtyBeli: 6, satuanBeli: 'kg', hargaBeli: 95000, qtyPakai: 4800, satuanPakai: 'gram', faktorKonversi: null, produk: 'keduanya', alokasiMode: 'auto', persenKremes: 50, statusData: 'konfirmasi', catatan: 'Pembelian 6 kg Rp95.000 (Rp15.833,33/kg). Pemakaian 4.800 gram (4,8 kg) = Rp76.000 (Rp950/porsi).' },
 
-      // Bumbu Ungkep (total Rp38.000 untuk 80 porsi -> Rp475/porsi)
-      { id: 'bbb-bu-bamer', kelompok: 'Bumbu Ungkep', nama: 'Bawang merah (ungkep)', qtyBeli: 250, satuanBeli: 'gram', hargaBeli: 9000, qtyPakai: 250, satuanPakai: 'gram', faktorKonversi: null, produk: 'keduanya', alokasiMode: 'auto', persenKremes: 50, statusData: 'konfirmasi', catatan: 'Untuk 80 porsi bumbu ungkep.' },
-      { id: 'bbb-bu-baput', kelompok: 'Bumbu Ungkep', nama: 'Bawang putih (ungkep)', qtyBeli: 200, satuanBeli: 'gram', hargaBeli: 10000, qtyPakai: 200, satuanPakai: 'gram', faktorKonversi: null, produk: 'keduanya', alokasiMode: 'auto', persenKremes: 50, statusData: 'konfirmasi', catatan: 'Untuk 80 porsi bumbu ungkep.' },
-      { id: 'bbb-bu-kunyit', kelompok: 'Bumbu Ungkep', nama: 'Kunyit (ungkep)', qtyBeli: 100, satuanBeli: 'gram', hargaBeli: 3000, qtyPakai: 100, satuanPakai: 'gram', faktorKonversi: null, produk: 'keduanya', alokasiMode: 'auto', persenKremes: 50, statusData: 'konfirmasi', catatan: 'Untuk 80 porsi bumbu ungkep.' },
+      // B. Bumbu dan bahan tambahan (ungkep, keduanya 80 porsi)
+      { id: 'bbb-bu-bamer', kelompok: 'Bumbu Ungkep', nama: 'Bawang merah (ungkep)', qtyBeli: 1, satuanBeli: 'kg', hargaBeli: 35000, qtyPakai: 250, satuanPakai: 'gram', faktorKonversi: null, produk: 'keduanya', alokasiMode: 'auto', persenKremes: 50, statusData: 'konfirmasi', catatan: 'Pembelian 1 kg Rp35.000, pemakaian 250 gram (Rp8.750), sisa 0,75 kg.' },
+      { id: 'bbb-bu-baput', kelompok: 'Bumbu Ungkep', nama: 'Bawang putih (ungkep)', qtyBeli: 1, satuanBeli: 'kg', hargaBeli: 40000, qtyPakai: 100, satuanPakai: 'gram', faktorKonversi: null, produk: 'keduanya', alokasiMode: 'auto', persenKremes: 50, statusData: 'konfirmasi', catatan: 'Pembelian 1 kg Rp40.000, pemakaian 100 gram (Rp4.000), sisa 0,9 kg.' },
+      { id: 'bbb-bu-kunyit', kelompok: 'Bumbu Ungkep', nama: 'Bumbu kunyit (ungkep)', qtyBeli: 1, satuanBeli: 'bungkus', hargaBeli: 2000, qtyPakai: 1, satuanPakai: 'bungkus', faktorKonversi: null, produk: 'keduanya', alokasiMode: 'auto', persenKremes: 50, statusData: 'konfirmasi', catatan: 'Pemakaian Rp2.000 untuk bumbu ungkep.' },
       { id: 'bbb-bu-ketumbar', kelompok: 'Bumbu Ungkep', nama: 'Ketumbar (ungkep)', qtyBeli: 50, satuanBeli: 'gram', hargaBeli: 2000, qtyPakai: 50, satuanPakai: 'gram', faktorKonversi: null, produk: 'keduanya', alokasiMode: 'auto', persenKremes: 50, statusData: 'konfirmasi', catatan: 'Untuk 80 porsi bumbu ungkep.' },
-      { id: 'bbb-bu-garam', kelompok: 'Bumbu Ungkep', nama: 'Garam (ungkep)', qtyBeli: 1, satuanBeli: 'paket', hargaBeli: 2000, qtyPakai: 1, satuanPakai: 'paket', faktorKonversi: null, produk: 'keduanya', alokasiMode: 'auto', persenKremes: 50, statusData: 'konfirmasi', catatan: 'Untuk 80 porsi bumbu ungkep.' },
-      { id: 'bbb-bu-msg', kelompok: 'Bumbu Ungkep', nama: 'MSG (ungkep)', qtyBeli: 1, satuanBeli: 'paket', hargaBeli: 2000, qtyPakai: 1, satuanPakai: 'paket', faktorKonversi: null, produk: 'keduanya', alokasiMode: 'auto', persenKremes: 50, statusData: 'konfirmasi', catatan: 'Untuk 80 porsi bumbu ungkep.' },
+      { id: 'bbb-bu-garam', kelompok: 'Bumbu Ungkep', nama: 'Garam (ungkep)', qtyBeli: 1, satuanBeli: 'bungkus', hargaBeli: 2000, qtyPakai: 1, satuanPakai: 'bungkus', faktorKonversi: null, produk: 'keduanya', alokasiMode: 'auto', persenKremes: 50, statusData: 'konfirmasi', catatan: 'Satuan bungkus. Untuk 80 porsi bumbu ungkep.' },
+      { id: 'bbb-bu-msg', kelompok: 'Bumbu Ungkep', nama: 'MSG (ungkep)', qtyBeli: 1, satuanBeli: 'bungkus', hargaBeli: 5000, qtyPakai: 1, satuanPakai: 'bungkus', faktorKonversi: null, produk: 'keduanya', alokasiMode: 'auto', persenKremes: 50, statusData: 'konfirmasi', catatan: 'Pembelian 1 bungkus Rp5.000. Perlu konfirmasi jika pemakaian hanya sebagian bungkus.' },
       { id: 'bbb-bu-soda', kelompok: 'Bumbu Ungkep', nama: 'Baking soda (ungkep)', qtyBeli: 1, satuanBeli: 'paket', hargaBeli: 1000, qtyPakai: 1, satuanPakai: 'paket', faktorKonversi: null, produk: 'keduanya', alokasiMode: 'auto', persenKremes: 50, statusData: 'konfirmasi', catatan: 'Untuk 80 porsi bumbu ungkep.' },
-      { id: 'bbb-bu-kuning', kelompok: 'Bumbu Ungkep', nama: 'Bumbu kuning (ungkep)', qtyBeli: 1, satuanBeli: 'paket', hargaBeli: 3000, qtyPakai: 1, satuanPakai: 'paket', faktorKonversi: null, produk: 'keduanya', alokasiMode: 'auto', persenKremes: 50, statusData: 'konfirmasi', catatan: 'Untuk 80 porsi bumbu ungkep.' },
-      { id: 'bbb-bu-instan', kelompok: 'Bumbu Ungkep', nama: 'Bumbu instan (ungkep)', qtyBeli: 2, satuanBeli: 'sachet', hargaBeli: 6000, qtyPakai: 2, satuanPakai: 'sachet', faktorKonversi: null, produk: 'keduanya', alokasiMode: 'auto', persenKremes: 50, statusData: 'konfirmasi', catatan: '2 sachet @ Rp3.000 = Rp6.000 untuk 80 porsi.' },
+      { id: 'bbb-bu-kuning', kelompok: 'Bumbu Ungkep', nama: 'Bumbu kuning (ungkep)', qtyBeli: 12, satuanBeli: 'sachet', hargaBeli: 10000, qtyPakai: 2, satuanPakai: 'sachet', faktorKonversi: null, produk: 'keduanya', alokasiMode: 'auto', persenKremes: 50, statusData: 'konfirmasi', catatan: 'Pembelian 12 sachet Rp10.000, pemakaian 2 sachet (Rp1.666,67), sisa 10 sachet.' },
+      { id: 'bbb-bu-instan', kelompok: 'Bumbu Ungkep', nama: 'Bumbu instan (ungkep)', qtyBeli: 12, satuanBeli: 'sachet', hargaBeli: 30000, qtyPakai: 3, satuanPakai: 'sachet', faktorKonversi: null, produk: 'keduanya', alokasiMode: 'auto', persenKremes: 50, statusData: 'konfirmasi', catatan: 'Pembelian 12 sachet Rp30.000, pemakaian 3 sachet (Rp7.500), sisa 9 sachet.' },
 
-      // Bahan Kremesan (Khusus Ayam Kremes + Nasi, 40 porsi, total Rp11.500 -> Rp287,50 ≈ Rp288/porsi)
-      { id: 'bbb-kr-tapioka', kelompok: 'Bahan Kremesan', nama: 'Tepung tapioka', qtyBeli: 500, satuanBeli: 'gram', hargaBeli: 7500, qtyPakai: 500, satuanPakai: 'gram', faktorKonversi: null, produk: 'kremes', alokasiMode: 'auto', persenKremes: 100, statusData: 'konfirmasi', catatan: 'Khusus 40 porsi Ayam Kremes + Nasi.' },
-      { id: 'bbb-kr-beras', kelompok: 'Bahan Kremesan', nama: 'Tepung beras', qtyBeli: 100, satuanBeli: 'gram', hargaBeli: 4000, qtyPakai: 100, satuanPakai: 'gram', faktorKonversi: null, produk: 'kremes', alokasiMode: 'auto', persenKremes: 100, statusData: 'konfirmasi', catatan: 'Khusus 40 porsi Ayam Kremes + Nasi.' },
+      // Bahan Kremesan (Khusus Ayam Kremes + Nasi, 40 porsi)
+      { id: 'bbb-kr-tapioka', kelompok: 'Bahan Kremesan', nama: 'Tepung tapioka', qtyBeli: 1, satuanBeli: 'kg', hargaBeli: 12000, qtyPakai: 500, satuanPakai: 'gram', faktorKonversi: null, produk: 'kremes', alokasiMode: 'auto', persenKremes: 100, statusData: 'konfirmasi', catatan: 'Pembelian 1 kg Rp12.000, pemakaian 500 gram (Rp6.000), sisa 0,5 kg.' },
+      { id: 'bbb-kr-beras', kelompok: 'Bahan Kremesan', nama: 'Tepung beras', qtyBeli: 1, satuanBeli: 'kg', hargaBeli: 12000, qtyPakai: 100, satuanPakai: 'gram', faktorKonversi: null, produk: 'kremes', alokasiMode: 'auto', persenKremes: 100, statusData: 'konfirmasi', catatan: 'Pembelian 1 kg Rp12.000, pemakaian 100 gram (Rp1.200), sisa 0,9 kg.' },
+      { id: 'bbb-kr-terigu', kelompok: 'Bahan Kremesan', nama: 'Tepung terigu', qtyBeli: 1, satuanBeli: 'kg', hargaBeli: 10000, qtyPakai: 250, satuanPakai: 'gram', faktorKonversi: null, produk: 'kremes', alokasiMode: 'auto', persenKremes: 100, statusData: 'konfirmasi', catatan: 'Pembelian 1 kg Rp10.000, pemakaian 250 gram = Rp2.500 (sisa 0,75 kg). Mohon konfirmasi selisih Rp500 vs catatan Rp3.000.' },
 
-      // Bumbu Ayam Bakar (Khusus Ayam Bakar + Nasi, 40 porsi, total Rp34.000 -> Rp850/porsi)
-      { id: 'bbb-bk-bamer', kelompok: 'Bumbu Ayam Bakar', nama: 'Bawang merah (bakar)', qtyBeli: 1, satuanBeli: 'paket', hargaBeli: 9000, qtyPakai: 1, satuanPakai: 'paket', faktorKonversi: null, produk: 'bakar', alokasiMode: 'auto', persenKremes: 0, statusData: 'konfirmasi', catatan: 'Khusus 40 porsi Ayam Bakar.' },
-      { id: 'bbb-bk-baput', kelompok: 'Bumbu Ayam Bakar', nama: 'Bawang putih (bakar)', qtyBeli: 1, satuanBeli: 'paket', hargaBeli: 5000, qtyPakai: 1, satuanPakai: 'paket', faktorKonversi: null, produk: 'bakar', alokasiMode: 'auto', persenKremes: 0, statusData: 'konfirmasi', catatan: 'Khusus 40 porsi Ayam Bakar.' },
+      // C. Bumbu Ayam Bakar (Khusus Ayam Bakar + Nasi, 40 porsi)
+      { id: 'bbb-bk-bamer', kelompok: 'Bumbu Ayam Bakar', nama: 'Bawang merah (bakar)', qtyBeli: 1, satuanBeli: 'kg', hargaBeli: 35000, qtyPakai: 250, satuanPakai: 'gram', faktorKonversi: null, produk: 'bakar', alokasiMode: 'auto', persenKremes: 0, statusData: 'konfirmasi', catatan: 'Pembelian 1 kg Rp35.000, pemakaian 250 gram (Rp8.750), sisa 0,75 kg.' },
+      { id: 'bbb-bk-baput', kelompok: 'Bumbu Ayam Bakar', nama: 'Bawang putih (bakar)', qtyBeli: 1, satuanBeli: 'kg', hargaBeli: 40000, qtyPakai: 100, satuanPakai: 'gram', faktorKonversi: null, produk: 'bakar', alokasiMode: 'auto', persenKremes: 0, statusData: 'konfirmasi', catatan: 'Pembelian 1 kg Rp40.000, pemakaian 100 gram (Rp4.000), sisa 0,9 kg.' },
       { id: 'bbb-bk-kemiri', kelompok: 'Bumbu Ayam Bakar', nama: 'Kemiri', qtyBeli: 1, satuanBeli: 'paket', hargaBeli: 2000, qtyPakai: 1, satuanPakai: 'paket', faktorKonversi: null, produk: 'bakar', alokasiMode: 'auto', persenKremes: 0, statusData: 'konfirmasi', catatan: '' },
       { id: 'bbb-bk-ketumbar', kelompok: 'Bumbu Ayam Bakar', nama: 'Ketumbar (bakar)', qtyBeli: 1, satuanBeli: 'paket', hargaBeli: 1000, qtyPakai: 1, satuanPakai: 'paket', faktorKonversi: null, produk: 'bakar', alokasiMode: 'auto', persenKremes: 0, statusData: 'konfirmasi', catatan: '' },
       { id: 'bbb-bk-kunyit', kelompok: 'Bumbu Ayam Bakar', nama: 'Kunyit (bakar)', qtyBeli: 1, satuanBeli: 'paket', hargaBeli: 1000, qtyPakai: 1, satuanPakai: 'paket', faktorKonversi: null, produk: 'bakar', alokasiMode: 'auto', persenKremes: 0, statusData: 'konfirmasi', catatan: '' },
@@ -415,7 +417,7 @@ function createDefaultState() {
       { id: 'bbb-bk-lengkuas', kelompok: 'Bumbu Ayam Bakar', nama: 'Lengkuas', qtyBeli: 1, satuanBeli: 'paket', hargaBeli: 1000, qtyPakai: 1, satuanPakai: 'paket', faktorKonversi: null, produk: 'bakar', alokasiMode: 'auto', persenKremes: 0, statusData: 'konfirmasi', catatan: '' },
       { id: 'bbb-bk-kecap', kelompok: 'Bumbu Ayam Bakar', nama: 'Kecap', qtyBeli: 1, satuanBeli: 'botol', hargaBeli: 18000, qtyPakai: 0.5, satuanPakai: 'botol', faktorKonversi: null, produk: 'bakar', alokasiMode: 'auto', persenKremes: 0, statusData: 'konfirmasi', catatan: 'Beli 1 botol Rp18.000, pakai 0,5 botol (Rp9.000), sisa 0,5 botol.' },
       { id: 'bbb-bk-gula', kelompok: 'Bumbu Ayam Bakar', nama: 'Gula merah', qtyBeli: 1, satuanBeli: 'paket', hargaBeli: 2000, qtyPakai: 1, satuanPakai: 'paket', faktorKonversi: null, produk: 'bakar', alokasiMode: 'auto', persenKremes: 0, statusData: 'konfirmasi', catatan: '' },
-      { id: 'bbb-bk-garam', kelompok: 'Bumbu Ayam Bakar', nama: 'Garam (bakar)', qtyBeli: 1, satuanBeli: 'paket', hargaBeli: 2000, qtyPakai: 1, satuanPakai: 'paket', faktorKonversi: null, produk: 'bakar', alokasiMode: 'auto', persenKremes: 0, statusData: 'konfirmasi', catatan: '' },
+      { id: 'bbb-bk-garam', kelompok: 'Bumbu Ayam Bakar', nama: 'Garam (bakar)', qtyBeli: 1, satuanBeli: 'bungkus', hargaBeli: 2000, qtyPakai: 1, satuanPakai: 'bungkus', faktorKonversi: null, produk: 'bakar', alokasiMode: 'auto', persenKremes: 0, statusData: 'konfirmasi', catatan: 'Satuan bungkus.' },
       { id: 'bbb-bk-penyedap', kelompok: 'Bumbu Ayam Bakar', nama: 'Penyedap (bakar)', qtyBeli: 1, satuanBeli: 'paket', hargaBeli: 1000, qtyPakai: 1, satuanPakai: 'paket', faktorKonversi: null, produk: 'bakar', alokasiMode: 'auto', persenKremes: 0, statusData: 'konfirmasi', catatan: '' },
 
       // Pelengkap per porsi (total Rp1.250/porsi × 80 porsi = Rp100.000)
@@ -424,18 +426,17 @@ function createDefaultState() {
       { id: 'bbb-pl-kol', kelompok: 'Pelengkap', nama: 'Kol', qtyBeli: 1, satuanBeli: 'porsi', hargaBeli: 200, qtyPakai: 80, satuanPakai: 'porsi', faktorKonversi: null, produk: 'keduanya', alokasiMode: 'auto', persenKremes: 50, statusData: 'konfirmasi', catatan: 'Rp200/porsi.' },
       { id: 'bbb-pl-sambal', kelompok: 'Pelengkap', nama: 'Sambal', qtyBeli: 1, satuanBeli: 'porsi', hargaBeli: 500, qtyPakai: 80, satuanPakai: 'porsi', faktorKonversi: null, produk: 'keduanya', alokasiMode: 'auto', persenKremes: 50, statusData: 'konfirmasi', catatan: 'Rp500/porsi.' },
 
-      // Minyak Goreng (Rp18.000/liter)
-      { id: 'bbb-my-kremes', kelompok: 'Minyak Goreng', nama: 'Minyak goreng (Ayam Kremes)', qtyBeli: 1, satuanBeli: 'liter', hargaBeli: 18000, qtyPakai: 1.5, satuanPakai: 'liter', faktorKonversi: null, produk: 'kremes', alokasiMode: 'auto', persenKremes: 100, statusData: 'konfirmasi', catatan: 'Rp18.000/liter × 1,5 liter = Rp27.000 untuk 40 porsi (Rp675/porsi).' },
-      { id: 'bbb-my-bakar', kelompok: 'Minyak Goreng', nama: 'Minyak goreng (Ayam Bakar)', qtyBeli: 1, satuanBeli: 'liter', hargaBeli: 18000, qtyPakai: 10000 / 18000, satuanPakai: 'liter', faktorKonversi: null, produk: 'bakar', alokasiMode: 'auto', persenKremes: 0, statusData: 'konfirmasi', catatan: 'Setara Rp250/porsi × 40 porsi = Rp10.000 (~0,56 liter).' }
+      // D. Minyak Goreng (Terpisah per produk, Rp18.000/liter)
+      { id: 'bbb-my-kremes', kelompok: 'Minyak Goreng', nama: 'Minyak goreng (Ayam Kremes)', qtyBeli: 4, satuanBeli: 'liter', hargaBeli: 72000, qtyPakai: 1, satuanPakai: 'liter', faktorKonversi: null, produk: 'kremes', alokasiMode: 'auto', persenKremes: 100, statusData: 'konfirmasi', catatan: 'Pembelian 4 liter × Rp18.000 = Rp72.000. Pemakaian 1 liter = Rp18.000 (sisa 3 liter).' },
+      { id: 'bbb-my-bakar', kelompok: 'Minyak Goreng', nama: 'Minyak goreng (Ayam Bakar)', qtyBeli: 1, satuanBeli: 'liter', hargaBeli: 18000, qtyPakai: 0.5, satuanPakai: 'liter', faktorKonversi: null, produk: 'bakar', alokasiMode: 'auto', persenKremes: 0, statusData: 'konfirmasi', catatan: 'Pembelian 1 liter Rp18.000. Pemakaian 500 ml (0,5 liter) = Rp9.000 (sisa 0,5 liter).' }
     ],
     // Tenaga Kerja — 3 Kategori Sederhana: BTKL (Karyawan Produksi), TK Tidak Langsung (BOP), & TK Nonproduksi
-    // Hanya data terkonfirmasi (Karyawan Produksi: 1 orang × Rp60.000/hari) yang terisi; lainnya belum diketahui.
     laborMigratedV6: true,
     btkl: createDefaultLaborJobs(),
-    // BOP — LPG 5×20.000 = 100.000, Air 50.000, Listrik 30.000 -> Total 180.000/hari, alokasi 40% = 72.000/hari -> Rp900/porsi
+    // BOP — LPG 2×20.000 = 40.000, Air 30.000, Listrik 30.000 (+ TK Tidak Langsung BOP 60.000) -> Total 160.000/hari, alokasi 40% = 64.000/hari -> Rp800/porsi
     bop: [
-      { id: 'bop-lpg', nama: 'Gas LPG (5 tabung × Rp20.000)', nominal: 100000, periode: 'harian', wajib: true, statusData: 'konfirmasi', catatan: '5 tabung × Rp20.000 = Rp100.000/hari.' },
-      { id: 'bop-air', nama: 'Air', nominal: 50000, periode: 'harian', wajib: true, statusData: 'konfirmasi', catatan: 'Rp50.000/hari.' },
+      { id: 'bop-lpg', nama: 'Gas LPG (2 tabung × Rp20.000)', nominal: 40000, periode: 'harian', wajib: true, statusData: 'konfirmasi', catatan: 'Pada operasional warung secara keseluruhan biasanya diperlukan sekitar 5 tabung, tetapi dalam perhitungan penelitian ini hanya dialokasikan 2 tabung karena hanya terdapat dua menu yang dihitung, yaitu ayam kremes dan ayam bakar.' },
+      { id: 'bop-air', nama: 'Air', nominal: 30000, periode: 'harian', wajib: true, statusData: 'konfirmasi', catatan: 'Biaya air normal sehari diperkirakan Rp50.000. Karena perhitungan hanya mencakup dua menu (ayam kremes dan ayam bakar), dialokasikan Rp30.000/hari.' },
       { id: 'bop-listrik', nama: 'Listrik', nominal: 30000, periode: 'harian', wajib: true, statusData: 'konfirmasi', catatan: 'Rp30.000/hari.' },
       { id: 'bop-penolong', nama: 'Bahan penolong', nominal: null, periode: 'harian', wajib: false, statusData: 'belum_diketahui', catatan: 'Opsional — isi jika ada tambahan.' },
       { id: 'bop-tidak-langsung', nama: 'Biaya produksi tidak langsung', nominal: null, periode: 'harian', wajib: false, statusData: 'belum_diketahui', catatan: 'Opsional.' },
@@ -449,14 +450,70 @@ function createDefaultState() {
     ],
     selectedProduksiKremesId: 'prod-kremes-awal',
     selectedProduksiBakarId: 'prod-bakar-awal',
-    // Nilai acuan perhitungan manual untuk uji banding
+    // Target acuan hasil perhitungan manual untuk uji banding
     ujiManual: {
-      kremes: 13838,
-      bakar: 13975,
-      catatan: 'Acuan perhitungan manual UAS Akuntansi Biaya (40 porsi Ayam Kremes & 40 porsi Ayam Bakar).'
+      kremes: 13136,
+      bakar: 13518,
+      catatan: 'Target acuan HPP setelah penyesuaian data Mas Anang (40 porsi Ayam Kremes & 40 porsi Ayam Bakar).'
     },
     customUnits: []
   };
+}
+
+function applyDataRevisionV7(st, def) {
+  if (st.dataRevisedV7) return st;
+
+  // 1. Perbarui identitas UMKM
+  st.profil = {
+    ...st.profil,
+    namaUsaha: def.profil.namaUsaha,
+    alamat: def.profil.alamat,
+    jenisUsaha: def.profil.jenisUsaha
+  };
+
+  // 2. Perbarui item BBB yang diminta tanpa menghapus item tambahan lain
+  const defBbbMap = new Map(def.bbb.map(b => [b.id, b]));
+  const revisedIds = new Set([
+    'bbb-ayam', 'bbb-beras', 'bbb-bu-bamer', 'bbb-bu-baput', 'bbb-bu-kunyit',
+    'bbb-bu-msg', 'bbb-bu-garam', 'bbb-bu-kuning', 'bbb-bu-instan',
+    'bbb-kr-tapioka', 'bbb-kr-beras', 'bbb-kr-terigu',
+    'bbb-bk-bamer', 'bbb-bk-baput', 'bbb-bk-garam',
+    'bbb-my-kremes', 'bbb-my-bakar'
+  ]);
+  st.bbb = (st.bbb || []).map(row => (revisedIds.has(row.id) && defBbbMap.has(row.id))
+    ? { ...row, ...defBbbMap.get(row.id) }
+    : row
+  );
+  // Sisipkan Tepung terigu tepat setelah Tepung beras jika belum ada
+  if (!st.bbb.some(b => b.id === 'bbb-kr-terigu') && defBbbMap.has('bbb-kr-terigu')) {
+    const idx = st.bbb.findIndex(b => b.id === 'bbb-kr-beras');
+    if (idx >= 0) st.bbb.splice(idx + 1, 0, { ...defBbbMap.get('bbb-kr-terigu') });
+    else st.bbb.push({ ...defBbbMap.get('bbb-kr-terigu') });
+  }
+
+  // 3. Perbarui TK Tidak Langsung (BOP) & TK Nonproduksi; BTKL (tk-produksi) TETAP dipertahankan!
+  const defTkMap = new Map(def.btkl.map(t => [t.id, t]));
+  st.btkl = (st.btkl || []).map(row => {
+    if ((row.id === 'tk-bop' || row.id === 'tk-nonproduksi') && defTkMap.has(row.id)) {
+      return { ...row, ...defTkMap.get(row.id) };
+    }
+    return row;
+  });
+
+  // 4. Perbarui BOP Gas LPG & Air (Listrik & opsional lain tetap dipertahankan)
+  const defBopMap = new Map(def.bop.map(b => [b.id, b]));
+  st.bop = (st.bop || []).map(row => {
+    if ((row.id === 'bop-lpg' || row.id === 'bop-air') && defBopMap.has(row.id)) {
+      return { ...row, ...defBopMap.get(row.id) };
+    }
+    return row;
+  });
+
+  // 5. Perbarui target uji manual acuan
+  st.ujiManual = { ...def.ujiManual };
+  st.version = 7;
+  st.dataRevisedV7 = true;
+  return st;
 }
 
 function loadState() {
@@ -465,9 +522,10 @@ function loadState() {
     if (!raw) return createDefaultState();
     const parsed = JSON.parse(raw);
     const def = createDefaultState();
-    return {
+    const merged = {
       ...def,
       ...parsed,
+      dataRevisedV7: Boolean(parsed.dataRevisedV7),
       profil: { ...def.profil, ...(parsed.profil || {}) },
       alokasi: { ...def.alokasi, ...(parsed.alokasi || {}) },
       daftarMenu: Array.isArray(parsed.daftarMenu) && parsed.daftarMenu.length > 0 ? parsed.daftarMenu : def.daftarMenu,
@@ -480,6 +538,12 @@ function loadState() {
       ujiManual: { ...def.ujiManual, ...(parsed.ujiManual || {}) },
       customUnits: Array.isArray(parsed.customUnits) ? parsed.customUnits : []
     };
+    const wasRevised = Boolean(parsed.dataRevisedV7);
+    const result = applyDataRevisionV7(merged, def);
+    if (!wasRevised) {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(result)); } catch {}
+    }
+    return result;
   } catch (err) {
     console.warn('Gagal membaca localStorage, menggunakan data awal:', err);
     return createDefaultState();

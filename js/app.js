@@ -15,8 +15,8 @@ let bbbGroupFilter = 'all';
 let bbbSearch = '';
 
 const PAGE_META = {
-  dashboard: { title: 'Dashboard', subtitle: 'Ringkasan Ayam Goreng Mas Anang, 46 menu & HPP 2 produk fokus' },
-  profil: { title: 'Profil UMKM', subtitle: 'Identitas Ayam Goreng Mas Anang & harga jual 2 produk fokus' },
+  dashboard: { title: 'Dashboard', subtitle: 'Ringkasan HPP Ayam Goreng Mas Anang, 46 menu & 2 produk fokus' },
+  profil: { title: 'Profil UMKM', subtitle: 'Identitas Warung Makan Mas Anang & harga jual 2 produk fokus' },
   'daftar-menu': { title: 'Daftar Menu UMKM', subtitle: 'Seluruh 46 menu resmi UMKM (fokus HPP hanya 2 produk)' },
   bbb: { title: 'Data Bahan Baku', subtitle: 'Rincian lengkap pembelian, pemakaian & konversi satuan BBB' },
   btkl: { title: 'Data Tenaga Kerja', subtitle: '3 kategori: Karyawan Produksi (BTKL), TK Tidak Langsung (BOP) & TK Nonproduksi' },
@@ -219,7 +219,7 @@ function updateChrome(hpp) {
   document.getElementById('topbarStatusText').textContent = hpp.bothComplete ? 'HPP 2 Produk Siap' : 'Data Belum Lengkap';
 
   const subEl = document.querySelector('.brand-subtitle');
-  if (subEl) subEl.textContent = state.profil.namaUsaha || 'Ayam Goreng Mas Anang';
+  if (subEl) subEl.textContent = state.profil.namaUsaha || 'Mas Anang';
 }
 
 function renderApp() {
@@ -1931,7 +1931,7 @@ function renderLaporan(container, hpp) {
         </div>
         <div class="report-meta">
           <div><strong>LAPORAN HPP — UAS AKUNTANSI BIAYA</strong></div>
-          <div>KIA HPP • Basis: ${periodeLabel(hpp.basis)}</div>
+          <div>HPP Ayam Goreng Mas Anang • Basis: ${periodeLabel(hpp.basis)}</div>
           <div>Tanggal Cetak: ${todayFormatted}</div>
         </div>
       </header>
@@ -2107,7 +2107,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!requireAdminAction()) return;
     openConfirm({
       title: 'Reset ke Data Awal Lengkap?',
-      message: 'Semua perubahan akan dikembalikan ke data lengkap UAS (46 menu, klasifikasi tenaga kerja lengkap, Rp13.838 & Rp13.975).',
+      message: 'Semua perubahan akan dikembalikan ke data awal HPP Ayam Goreng Mas Anang (46 menu, klasifikasi tenaga kerja lengkap, dan data BBB/BOP terbaru).',
       okLabel: 'Ya, Reset',
       onConfirm: () => {
         state = resetStateStorage();
