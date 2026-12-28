@@ -1822,33 +1822,88 @@ function renderHPP(container, hpp) {
 
     <div class="card">
       <div class="card-header navy-header">
-        <div><h3 class="card-title">${icon('check')} Uji Banding: Hasil Aplikasi vs Perhitungan Manual</h3><p class="card-subtitle">Memastikan hasil aplikasi sesuai 100% dengan hitungan manual UAS</p></div>
+        <div><h3 class="card-title">${icon('check')} Uji Banding: Hasil Aplikasi vs Perhitungan Manual</h3><p class="card-subtitle">Masukkan hasil perhitungan manual Anda sendiri untuk membandingkan otomatis dengan hasil sistem</p></div>
       </div>
       <div class="card-body">
         <div class="manual-check-grid">
-          <div class="manual-card ${k.manualMatch === true ? 'match' : (k.manualMatch === false ? 'diff' : '')}">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <div class="manual-card ${k.manualMatch === true ? 'match' : (k.manualMatch === false ? 'diff' : '')}" id="manualCardKremes">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
               <strong>${escapeHtml(k.nama)}</strong>
-              ${k.manualMatch === true ? '<span class="badge badge-ok">SESUAI</span>' : (k.manualMatch === false ? '<span class="badge badge-danger">BERBEDA</span>' : '<span class="badge badge-neutral">Belum</span>')}
+              <span id="manStatusKremes" class="badge ${k.manualMatch === true ? 'badge-ok' : (k.manualMatch === false ? 'badge-danger' : 'badge-neutral')}">${k.manualMatch === true ? 'SAMA / SESUAI' : (k.manualMatch === false ? 'BERBEDA' : 'Belum diisi')}</span>
             </div>
-            <input class="form-control" id="manKremes" type="number" value="${isFilled(state.ujiManual.kremes) ? state.ujiManual.kremes : ''}" ${isEditable ? '' : 'disabled'} />
-            <div class="text-muted-sm" style="margin-top:6px;">Aplikasi: <strong>${k.complete ? formatRupiah(k.hppRupiah) : '-'}</strong> • Selisih: <strong>${k.manualDiff !== null ? formatRupiah(k.manualDiff) : '-'}</strong></div>
+            <div class="form-group" style="margin-bottom:10px;">
+              <label class="form-label" for="manAppKremes">Hasil Perhitungan Aplikasi (Otomatis)</label>
+              <input class="form-control" id="manAppKremes" type="text" value="${k.complete ? formatRupiah(k.hppRupiah) : 'Belum lengkap'}" readonly />
+            </div>
+            <div class="form-group" style="margin-bottom:8px;">
+              <label class="form-label" for="manKremes">Hasil Perhitungan Manual (Rp)</label>
+              <input class="form-control" id="manKremes" type="number" min="0" step="1" placeholder="Masukkan hasil perhitungan manual" value="${isFilled(state.ujiManual.kremes) ? state.ujiManual.kremes : ''}" ${isEditable ? '' : 'disabled'} />
+            </div>
+            <div class="text-muted-sm">Selisih (Aplikasi − Manual): <strong id="manDiffKremes">${k.manualDiff !== null ? formatRupiah(k.manualDiff) : '-'}</strong></div>
           </div>
-          <div class="manual-card ${b.manualMatch === true ? 'match' : (b.manualMatch === false ? 'diff' : '')}">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <div class="manual-card ${b.manualMatch === true ? 'match' : (b.manualMatch === false ? 'diff' : '')}" id="manualCardBakar">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
               <strong>${escapeHtml(b.nama)}</strong>
-              ${b.manualMatch === true ? '<span class="badge badge-ok">SESUAI</span>' : (b.manualMatch === false ? '<span class="badge badge-danger">BERBEDA</span>' : '<span class="badge badge-neutral">Belum</span>')}
+              <span id="manStatusBakar" class="badge ${b.manualMatch === true ? 'badge-ok' : (b.manualMatch === false ? 'badge-danger' : 'badge-neutral')}">${b.manualMatch === true ? 'SAMA / SESUAI' : (b.manualMatch === false ? 'BERBEDA' : 'Belum diisi')}</span>
             </div>
-            <input class="form-control" id="manBakar" type="number" value="${isFilled(state.ujiManual.bakar) ? state.ujiManual.bakar : ''}" ${isEditable ? '' : 'disabled'} />
-            <div class="text-muted-sm" style="margin-top:6px;">Aplikasi: <strong>${b.complete ? formatRupiah(b.hppRupiah) : '-'}</strong> • Selisih: <strong>${b.manualDiff !== null ? formatRupiah(b.manualDiff) : '-'}</strong></div>
+            <div class="form-group" style="margin-bottom:10px;">
+              <label class="form-label" for="manAppBakar">Hasil Perhitungan Aplikasi (Otomatis)</label>
+              <input class="form-control" id="manAppBakar" type="text" value="${b.complete ? formatRupiah(b.hppRupiah) : 'Belum lengkap'}" readonly />
+            </div>
+            <div class="form-group" style="margin-bottom:8px;">
+              <label class="form-label" for="manBakar">Hasil Perhitungan Manual (Rp)</label>
+              <input class="form-control" id="manBakar" type="number" min="0" step="1" placeholder="Masukkan hasil perhitungan manual" value="${isFilled(state.ujiManual.bakar) ? state.ujiManual.bakar : ''}" ${isEditable ? '' : 'disabled'} />
+            </div>
+            <div class="text-muted-sm">Selisih (Aplikasi − Manual): <strong id="manDiffBakar">${b.manualDiff !== null ? formatRupiah(b.manualDiff) : '-'}</strong></div>
           </div>
         </div>
         ${isEditable ? `<div class="form-actions" style="margin-top:12px; padding-top:12px;">
+          <button class="btn btn-outline btn-sm" type="button" id="btnClearManual">Kosongkan Input Manual</button>
           <button class="btn btn-primary btn-sm" type="button" id="btnSaveManual">${icon('save')} Simpan Uji Manual</button>
         </div>` : ''}
       </div>
     </div>
   `;
+
+  const updateManualComparisonUI = (key, appRes) => {
+    const isK = key === 'kremes';
+    const inputEl = document.getElementById(isK ? 'manKremes' : 'manBakar');
+    const cardEl = document.getElementById(isK ? 'manualCardKremes' : 'manualCardBakar');
+    const statusEl = document.getElementById(isK ? 'manStatusKremes' : 'manStatusBakar');
+    const diffEl = document.getElementById(isK ? 'manDiffKremes' : 'manDiffBakar');
+    if (!inputEl || !cardEl || !statusEl || !diffEl) return;
+
+    const manualVal = parseNullableNumber(inputEl.value);
+    const hasBoth = appRes.complete && manualVal !== null;
+    const diff = hasBoth ? (appRes.hppRupiah - manualVal) : null;
+    const isMatch = diff !== null ? Math.abs(diff) < 1 : null;
+
+    cardEl.className = `manual-card ${isMatch === true ? 'match' : (isMatch === false ? 'diff' : '')}`;
+    statusEl.className = `badge ${isMatch === true ? 'badge-ok' : (isMatch === false ? 'badge-danger' : 'badge-neutral')}`;
+    statusEl.textContent = isMatch === true ? 'SAMA / SESUAI' : (isMatch === false ? 'BERBEDA' : 'Belum diisi');
+    diffEl.textContent = diff !== null ? formatRupiah(diff) : '-';
+  };
+
+  const manKremesEl = document.getElementById('manKremes');
+  const manBakarEl = document.getElementById('manBakar');
+  if (manKremesEl) {
+    manKremesEl.addEventListener('input', () => updateManualComparisonUI('kremes', k));
+  }
+  if (manBakarEl) {
+    manBakarEl.addEventListener('input', () => updateManualComparisonUI('bakar', b));
+  }
+
+  const btnClearManual = document.getElementById('btnClearManual');
+  if (btnClearManual) {
+    btnClearManual.addEventListener('click', () => {
+      if (!requireAdminAction()) return;
+      state.ujiManual.kremes = null;
+      state.ujiManual.bakar = null;
+      saveState(state);
+      showToast('Kolom perhitungan manual dikosongkan.', 'info');
+      renderApp();
+    });
+  }
 
   const btnSaveManual = document.getElementById('btnSaveManual');
   if (btnSaveManual) {
@@ -1956,8 +2011,8 @@ function renderLaporan(container, hpp) {
         <table class="report-table">
           <thead><tr><th>Produk</th><th class="num">HPP Aplikasi</th><th class="num">HPP Manual</th><th class="num">Selisih</th><th>Status</th></tr></thead>
           <tbody>
-            <tr><td>${escapeHtml(k.nama)}</td><td class="num">${formatRupiah(k.hppRupiah)}</td><td class="num">${formatRupiah(k.manualVal)}</td><td class="num">${formatRupiah(k.manualDiff)}</td><td>${k.manualMatch ? 'SESUAI' : 'BERBEDA'}</td></tr>
-            <tr><td>${escapeHtml(b.nama)}</td><td class="num">${formatRupiah(b.hppRupiah)}</td><td class="num">${formatRupiah(b.manualVal)}</td><td class="num">${formatRupiah(b.manualDiff)}</td><td>${b.manualMatch ? 'SESUAI' : 'BERBEDA'}</td></tr>
+            <tr><td>${escapeHtml(k.nama)}</td><td class="num">${formatRupiah(k.hppRupiah)}</td><td class="num">${formatRupiah(k.manualVal)}</td><td class="num">${k.manualDiff !== null ? formatRupiah(k.manualDiff) : '-'}</td><td>${k.manualMatch === true ? 'SAMA / SESUAI' : (k.manualMatch === false ? 'BERBEDA' : 'Belum diisi')}</td></tr>
+            <tr><td>${escapeHtml(b.nama)}</td><td class="num">${formatRupiah(b.hppRupiah)}</td><td class="num">${formatRupiah(b.manualVal)}</td><td class="num">${b.manualDiff !== null ? formatRupiah(b.manualDiff) : '-'}</td><td>${b.manualMatch === true ? 'SAMA / SESUAI' : (b.manualMatch === false ? 'BERBEDA' : 'Belum diisi')}</td></tr>
           </tbody>
         </table>
       </section>

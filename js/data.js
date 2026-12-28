@@ -450,11 +450,12 @@ function createDefaultState() {
     ],
     selectedProduksiKremesId: 'prod-kremes-awal',
     selectedProduksiBakarId: 'prod-bakar-awal',
-    // Target acuan hasil perhitungan manual untuk uji banding
+    // Kolom perhitungan manual dikosongkan secara default agar diisi sendiri oleh pengguna
+    manualInputClearedV8: true,
     ujiManual: {
-      kremes: 13136,
-      bakar: 13518,
-      catatan: 'Target acuan HPP setelah penyesuaian data Mas Anang (40 porsi Ayam Kremes & 40 porsi Ayam Bakar).'
+      kremes: null,
+      bakar: null,
+      catatan: ''
     },
     customUnits: []
   };
@@ -509,10 +510,16 @@ function applyDataRevisionV7(st, def) {
     return row;
   });
 
-  // 5. Perbarui target uji manual acuan
-  st.ujiManual = { ...def.ujiManual };
+  // 5. Biarkan kolom perhitungan manual dikosongkan secara default (tidak diisi otomatis)
   st.version = 7;
   st.dataRevisedV7 = true;
+  return st;
+}
+
+function applyManualResetV8(st) {
+  if (st.manualInputClearedV8) return st;
+  st.ujiManual = { kremes: null, bakar: null, catatan: '' };
+  st.manualInputClearedV8 = true;
   return st;
 }
 
@@ -526,6 +533,7 @@ function loadState() {
       ...def,
       ...parsed,
       dataRevisedV7: Boolean(parsed.dataRevisedV7),
+      manualInputClearedV8: Boolean(parsed.manualInputClearedV8),
       profil: { ...def.profil, ...(parsed.profil || {}) },
       alokasi: { ...def.alokasi, ...(parsed.alokasi || {}) },
       daftarMenu: Array.isArray(parsed.daftarMenu) && parsed.daftarMenu.length > 0 ? parsed.daftarMenu : def.daftarMenu,
@@ -538,9 +546,9 @@ function loadState() {
       ujiManual: { ...def.ujiManual, ...(parsed.ujiManual || {}) },
       customUnits: Array.isArray(parsed.customUnits) ? parsed.customUnits : []
     };
-    const wasRevised = Boolean(parsed.dataRevisedV7);
-    const result = applyDataRevisionV7(merged, def);
-    if (!wasRevised) {
+    const needsSave = !parsed.dataRevisedV7 || !parsed.manualInputClearedV8;
+    const result = applyManualResetV8(applyDataRevisionV7(merged, def));
+    if (needsSave) {
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(result)); } catch {}
     }
     return result;
