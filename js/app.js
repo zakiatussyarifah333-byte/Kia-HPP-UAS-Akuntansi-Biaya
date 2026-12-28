@@ -1640,31 +1640,72 @@ function deleteProduksi(id) {
 }
 
 // ============ 8. PERHITUNGAN HPP ============
-function renderHPPCardWithLines(res, isBakar = false) {
-  const u = res.unitLayak || 1;
-  const br = res.bbbBreak || {};
-  const lines = isBakar
-    ? [
-        ['Ayam', br.ayam / u],
-        ['Beras', br.beras / u],
-        ['Pelengkap', br.pelengkap / u],
-        ['Bumbu bakar', br.bumbuBakar / u],
-        ['Bumbu ungkep', br.bumbuUngkep / u],
-        ['Minyak goreng', br.minyak / u],
-        ['BTKL', res.btklPerPorsi],
-        ['BOP', res.bopPerPorsi]
-      ]
-    : [
-        ['Ayam', br.ayam / u],
-        ['Beras', br.beras / u],
-        ['Pelengkap', br.pelengkap / u],
-        ['Tepung kremesan', br.kremesan / u],
-        ['Bumbu ungkep', br.bumbuUngkep / u],
-        ['Minyak goreng', br.minyak / u],
-        ['BTKL', res.btklPerPorsi],
-        ['BOP', res.bopPerPorsi]
-      ];
-  if (br.lainnya > 0) lines.push(['Bahan tambahan lainnya', br.lainnya / u]);
+const hppBbbExpanded = { kremes: false, bakar: false };
+
+function toggleHPPBbb(produkId) {
+  hppBbbExpanded[produkId] = !hppBbbExpanded[produkId];
+  const panel = document.getElementById(`hpp-bbb-panel-${produkId}`);
+  const btn = document.getElementById(`hpp-bbb-toggle-${produkId}`);
+  if (panel && btn) {
+    const isOpen = hppBbbExpanded[produkId];
+    panel.hidden = !isOpen;
+    btn.setAttribute('aria-expanded', String(isOpen));
+    btn.classList.toggle('open', isOpen);
+    const lbl = btn.querySelector('.hpp-bbb-toggle-hint');
+    if (lbl) lbl.textContent = isOpen ? 'Sembunyikan rincian' : 'Lihat rincian';
+  } else {
+    renderApp();
+  }
+}
+
+function renderHPPCardWithLines(res, bbbRows, isBakar = false) {
+  const produkKey = isBakar ? 'bakar' : 'kremes';
+  const costKey = isBakar ? 'biayaBakar' : 'biayaKremes';
+  const u = res.unitLayak || 0;
+  const isOpen = Boolean(hppBbbExpanded[produkKey]);
+
+  const chevronSvg = '<svg class="hpp-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>';
+
+  // Kelompokkan seluruh rincian bahan baku milik produk ini sesuai urutan kelompok resep
+  const groupOrder = isBakar
+    ? ['Ayam & Nasi', 'Bumbu Ungkep', 'Bumbu Ayam Bakar', 'Pelengkap', 'Minyak Goreng', 'Lainnya']
+    : ['Ayam & Nasi', 'Bumbu Ungkep', 'Bahan Kremesan', 'Pelengkap', 'Minyak Goreng', 'Lainnya'];
+
+  const grouped = new Map();
+  (bbbRows || []).forEach(row => {
+    const g = row.kelompok || 'Lainnya';
+    if (!grouped.has(g)) grouped.set(g, []);
+    grouped.get(g).push(row);
+  });
+
+  // Sertakan kelompok custom jika ada yang di luar groupOrder
+  const orderedGroups = [
+    ...groupOrder.filter(g => grouped.has(g)),
+    ...[...grouped.keys()].filter(g => !groupOrder.includes(g))
+  ];
+
+  const bbbRowsHtml = orderedGroups.map(groupName => {
+    const items = grouped.get(groupName) || [];
+    const groupHeader = `<tr class="hpp-bbb-group-row"><td colspan="3">${escapeHtml(groupName)}</td></tr>`;
+    const itemRows = items.map(row => {
+      const totalBiaya = isFilled(row[costKey]) ? Number(row[costKey]) : null;
+      const perPorsi = (totalBiaya !== null && u > 0) ? (totalBiaya / u) : null;
+      const cleanName = escapeHtml(row.nama);
+      const qtyNote = (row.produk === 'keduanya' && isFilled(row.shareK))
+        ? `<span class="hpp-bbb-subnote">Alokasi ${formatNumber((isBakar ? row.shareB : row.shareK) * 100, 0)}%</span>`
+        : '';
+      return `
+        <tr class="hpp-bbb-item-row">
+          <td><span class="hpp-bbb-item-name">${cleanName}</span>${qtyNote}</td>
+          <td class="num">${perPorsi !== null ? formatRupiahExact(perPorsi) : '<span class="empty-cell">-</span>'}</td>
+          <td class="num">${totalBiaya !== null ? formatRupiahExact(totalBiaya) : '<span class="empty-cell">-</span>'}</td>
+        </tr>
+      `;
+    }).join('');
+    return groupHeader + itemRows;
+  }).join('');
+
+  const itemCount = (bbbRows || []).length;
 
   return `
     <div class="hpp-result-card">
@@ -1677,19 +1718,82 @@ function renderHPPCardWithLines(res, isBakar = false) {
           ${res.complete ? `${formatRupiah(res.hppRupiah)} <span style="font-size:0.9rem; font-weight:600; color:var(--text-500);">/ porsi</span>` : 'Belum lengkap'}
         </div>
         ${res.complete ? `<div class="round-ref">Nilai eksak: <strong>${formatRupiahExact(res.hppExact)}</strong> • Total ${formatNumber(res.unitLayak, 0)} porsi: <strong>${formatRupiah(res.totalBiayaProduksi)}</strong></div>` : ''}
-        <div class="hpp-detail-list">
-          ${lines.map(([label, val]) => `
-            <div class="hpp-detail-row">
-              <span>${escapeHtml(label)}</span>
-              <strong>${res.complete && isFilled(val) ? formatRupiah(val) : '-'}</strong>
+
+        <div class="hpp-detail-list hpp-summary-list">
+          <!-- 1. BBB (Ringkasan + Dropdown Rincian Seluruh Bahan Baku) -->
+          <div class="hpp-bbb-block">
+            <button
+              type="button"
+              class="hpp-detail-row hpp-bbb-toggle ${isOpen ? 'open' : ''}"
+              id="hpp-bbb-toggle-${produkKey}"
+              aria-expanded="${isOpen}"
+              aria-controls="hpp-bbb-panel-${produkKey}"
+              onclick="toggleHPPBbb('${produkKey}')"
+            >
+              <span class="hpp-bbb-toggle-label">
+                ${chevronSvg}
+                <span class="hpp-bbb-title-wrap">
+                  <span class="hpp-comp-name">BBB (Biaya Bahan Baku)</span>
+                  <span class="hpp-bbb-meta">${itemCount} bahan &bull; <span class="hpp-bbb-toggle-hint">${isOpen ? 'Sembunyikan rincian' : 'Lihat rincian'}</span></span>
+                </span>
+              </span>
+              <strong>${res.bbbOk && isFilled(res.bbbPerPorsi) ? formatRupiahExact(res.bbbPerPorsi) : '-'}</strong>
+            </button>
+
+            <div class="hpp-bbb-panel" id="hpp-bbb-panel-${produkKey}" ${isOpen ? '' : 'hidden'}>
+              ${itemCount > 0 ? `
+                <div class="hpp-bbb-table-wrap">
+                  <table class="hpp-bbb-table">
+                    <thead>
+                      <tr>
+                        <th>Bahan Baku</th>
+                        <th class="num">/ Porsi</th>
+                        <th class="num">Total (${u > 0 ? formatNumber(u, 0) : 0} porsi)</th>
+                      </tr>
+                    </thead>
+                    <tbody>${bbbRowsHtml}</tbody>
+                    <tfoot>
+                      <tr>
+                        <td>Total BBB</td>
+                        <td class="num">${res.bbbOk && isFilled(res.bbbPerPorsi) ? formatRupiahExact(res.bbbPerPorsi) : '-'}</td>
+                        <td class="num">${res.bbbOk ? formatRupiahExact(res.bbbTot) : '-'}</td>
+                      </tr>
+                    </tfoot>
+                  </table>
+                </div>
+              ` : `<div class="hpp-bbb-empty">Belum ada data bahan baku untuk produk ini.</div>`}
             </div>
-          `).join('')}
-          <div class="hpp-detail-row" style="border-top:1px solid var(--navy-200); padding-top:8px;">
-            <span><strong>Total HPP / Porsi</strong></span>
+          </div>
+
+          <!-- 2. BTKL (Satu baris ringkas) -->
+          <div class="hpp-detail-row hpp-comp-row">
+            <span class="hpp-comp-name">BTKL (Biaya Tenaga Kerja Langsung)</span>
+            <strong>${res.btklOk && isFilled(res.btklPerPorsi) ? formatRupiahExact(res.btklPerPorsi) : '-'}</strong>
+          </div>
+
+          <!-- 3. BOP (Satu baris ringkas) -->
+          <div class="hpp-detail-row hpp-comp-row">
+            <span class="hpp-comp-name">BOP (Biaya Overhead Pabrik)</span>
+            <strong>${res.bopOk && isFilled(res.bopPerPorsi) ? formatRupiahExact(res.bopPerPorsi) : '-'}</strong>
+          </div>
+
+          <!-- 4. Total HPP per Porsi -->
+          <div class="hpp-detail-row hpp-total-row">
+            <span><strong>Total HPP per Porsi</strong></span>
             <strong>${res.complete ? formatRupiah(res.hppRupiah) : 'Belum lengkap'}</strong>
           </div>
-          <div class="hpp-detail-row"><span>Harga Jual / Porsi</span><strong>${formatRupiah(res.hargaJual)}</strong></div>
-          <div class="hpp-detail-row profit"><span>Selisih / Laba Kotor</span><strong class="${res.labaKotor >= 0 ? 'pos' : 'neg'}">${res.labaKotor !== null ? `${formatRupiah(res.labaKotor)} (${formatPercent(res.marginPersen)})` : '-'}</strong></div>
+
+          <!-- 5. Harga Jual per Porsi -->
+          <div class="hpp-detail-row">
+            <span>Harga Jual per Porsi</span>
+            <strong>${formatRupiah(res.hargaJual)}</strong>
+          </div>
+
+          <!-- 6. Selisih / Laba Kotor -->
+          <div class="hpp-detail-row profit">
+            <span>Selisih / Laba Kotor</span>
+            <strong class="${res.labaKotor >= 0 ? 'pos' : 'neg'}">${res.labaKotor !== null ? `${formatRupiah(res.labaKotor)} (${formatPercent(res.marginPersen)})` : '-'}</strong>
+          </div>
         </div>
       </div>
     </div>
@@ -1707,13 +1811,13 @@ function renderHPP(container, hpp) {
         <strong>Rumus Perhitungan HPP:</strong>
         <code>HPP Total = BBB + BTKL + BOP</code> &nbsp;&bull;&nbsp;
         <code>HPP per Unit = Total Biaya Produksi ÷ Jumlah Unit Produksi</code>
-        <div class="text-muted-sm" style="margin-top:3px;">Tenaga Kerja Tidak Langsung (BOP) otomatis masuk ke komponen BOP, sedangkan Tenaga Kerja Nonproduksi tidak masuk ke HPP produksi.</div>
+        <div class="text-muted-sm" style="margin-top:3px;">Klik baris <strong>BBB (Biaya Bahan Baku)</strong> pada masing-masing kartu produk untuk membuka atau menutup rincian seluruh bahan baku sesuai resepnya.</div>
       </div>
     </div>
 
     <section class="hpp-compare-grid">
-      ${renderHPPCardWithLines(k, false)}
-      ${renderHPPCardWithLines(b, true)}
+      ${renderHPPCardWithLines(k, hpp.bbb.rowsKremes, false)}
+      ${renderHPPCardWithLines(b, hpp.bbb.rowsBakar, true)}
     </section>
 
     <div class="card">
